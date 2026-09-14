@@ -1,52 +1,41 @@
-export default function ProductoCard({ producto, onEditar, onEliminar }) {
+export default function ProductoCard({
+  producto,
+  onEditar,
+  onEliminar,
+}) {
   return (
-    <div
-      style={{
-        border: '1px solid #ddd',
-        padding: '1rem',
-        marginBottom: '0.5rem',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-      }}
-    >
-      <div>
-        <strong>{producto.nombre}</strong>
-        <br />
+    <div className="card">
+      <h3>{producto.nombre}</h3>
 
-        <span>
-          <strong>Categoría:</strong> {producto.categoria}
-        </span>
+      <p>
+        <strong>Categoría:</strong> {producto.categoria}
+      </p>
 
-        <br />
+      <p>
+        <strong>Proveedor:</strong> {producto.nombre_proveedor}
+      </p>
 
-        <span>
-          <strong>Cantidad:</strong> {producto.cantidad} unidades
-        </span>
+      <p>
+        <strong>Precio:</strong> $
+        {Number(producto.precio).toLocaleString('es-CO')}
+      </p>
 
-        <br />
+      <br />
 
-        <span>
-          <strong>Precio:</strong> $
-          {producto.precio.toLocaleString('es-CO')}
-        </span>
-      </div>
+      <button
+        className="boton-editar"
+        onClick={onEditar}
+      >
+        Editar
+      </button>
 
-      <div>
-        <button
-          onClick={onEditar}
-          style={{ marginRight: '0.5rem' }}
-        >
-          Editar
-        </button>
-
-        <button
-          onClick={onEliminar}
-          style={{ color: 'red' }}
-        >
-          Eliminar
-        </button>
-      </div>
+      <button
+        className="boton-eliminar"
+        onClick={onEliminar}
+        style={{ marginLeft: '10px' }}
+      >
+        Eliminar
+      </button>
     </div>
   );
 }

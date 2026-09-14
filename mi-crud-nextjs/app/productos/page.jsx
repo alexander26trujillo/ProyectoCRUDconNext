@@ -44,14 +44,18 @@ export default function ProductosPage() {
 
       {cargando && <p>Cargando...</p>}
 
-      {productos.map((p) => (
-        <ProductoCard
-          key={p.id}
-          producto={p}
-          onEditar={() => setEditando(p)}
-          onEliminar={() => eliminarProducto(p.id)}
-        />
-      ))}
+    {productos.map((p) => {
+  const id = p.id ?? p.id_producto;
+
+  return (
+    <ProductoCard
+      key={id}
+      producto={p}
+      onEditar={() => setEditando(p)}
+      onEliminar={() => eliminarProducto(id)}
+    />
+  );
+})}
     </main>
   );
 }

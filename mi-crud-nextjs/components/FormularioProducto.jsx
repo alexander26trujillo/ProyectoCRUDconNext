@@ -10,21 +10,51 @@ export default function FormularioProducto({
 }) {
   const [nombre, setNombre] = useState('');
   const [categoria, setCategoria] = useState('');
-  const [cantidad, setCantidad] = useState('');
   const [precio, setPrecio] = useState('');
+  const [idProveedor, setIdProveedor] = useState('');
+  const [idUsuario, setIdUsuario] = useState('');
 
-  // Si viene un producto para editar, llenar el formulario
+  const [proveedores, setProveedores] = useState([]);
+  const [usuarios, setUsuarios] = useState([]);
+
+  // Cargar proveedores y usuarios
+  useEffect(() => {
+    cargarProveedores();
+    cargarUsuarios();
+  }, []);
+
+  async function cargarProveedores() {
+    try {
+      const res = await axios.get('/api/proveedores');
+      setProveedores(res.data);
+    } catch (error) {
+      console.error('Error al cargar proveedores:', error);
+    }
+  }
+
+  async function cargarUsuarios() {
+    try {
+      const res = await axios.get('/api/usuarios');
+      setUsuarios(res.data);
+    } catch (error) {
+      console.error('Error al cargar usuarios:', error);
+    }
+  }
+
+  // Cargar datos al editar
   useEffect(() => {
     if (productoEditar) {
-      setNombre(productoEditar.nombre);
-      setCategoria(productoEditar.categoria);
-      setCantidad(productoEditar.cantidad);
-      setPrecio(productoEditar.precio);
+      setNombre(productoEditar.nombre ?? '');
+      setCategoria(productoEditar.categoria ?? '');
+      setPrecio(productoEditar.precio ?? '');
+      setIdProveedor(productoEditar.id_proveedor ?? '');
+      setIdUsuario(productoEditar.id_usuario ?? '');
     } else {
       setNombre('');
       setCategoria('');
-      setCantidad('');
       setPrecio('');
+      setIdProveedor('');
+      setIdUsuario('');
     }
   }, [productoEditar]);
 
@@ -34,21 +64,34 @@ export default function FormularioProducto({
     const datos = {
       nombre,
       categoria,
-      cantidad: Number(cantidad),
       precio: Number(precio),
+      id_proveedor: Number(idProveedor),
+      id_usuario: Number(idUsuario),
     };
 
     try {
       if (productoEditar) {
-        await axios.put('/api/productos/' + productoEditar.id, datos);
+        await axios.put(
+          '/api/productos/' + productoEditar.id,
+          datos
+        );
       } else {
         await axios.post('/api/productos', datos);
       }
 
       onGuardar();
+
     } catch (error) {
-      console.error(error);
-      alert('Ocurrió un error al guardar el producto.');
+      console.error('Error al guardar producto:', error);
+
+      if (error.response) {
+        alert(
+          error.response.data.error ||
+          'Ocurrió un error al guardar el producto.'
+        );
+      } else {
+        alert('Ocurrió un error al guardar el producto.');
+      }
     }
   }
 
@@ -62,9 +105,12 @@ export default function FormularioProducto({
       }}
     >
       <h2>
-        {productoEditar ? 'Editar Producto' : 'Agregar Producto'}
+        {productoEditar
+          ? 'Editar Producto'
+          : 'Agregar Producto'}
       </h2>
 
+      {/* NOMBRE */}
       <div>
         <label>Nombre:</label>
         <br />
@@ -78,6 +124,7 @@ export default function FormularioProducto({
 
       <br />
 
+      {/* CATEGORÍA */}
       <div>
         <label>Categoría:</label>
         <br />
@@ -91,24 +138,68 @@ export default function FormularioProducto({
 
       <br />
 
+      {/* PROVEEDOR */}
       <div>
-        <label>Cantidad:</label>
+        <label>Proveedor:</label>
         <br />
-        <input
-          type="number"
-          value={cantidad}
-          onChange={(e) => setCantidad(e.target.value)}
+
+        <select
+          value={idProveedor}
+          onChange={(e) => setIdProveedor(e.target.value)}
           required
-        />
+        >
+          <option value="">
+            Selecciona un proveedor
+          </option>
+
+          {proveedores.map((proveedor) => (
+            <option
+              key={proveedor.id_proveedor}
+              value={proveedor.id_proveedor}
+            >
+              {proveedor.nombre_proveedor}
+            </option>
+          ))}
+        </select>
       </div>
 
       <br />
 
+      {/* USUARIO */}
+      <div>
+        <label>Usuario:</label>
+        <br />
+
+        <select
+          value={idUsuario}
+          onChange={(e) => setIdUsuario(e.target.value)}
+          required
+        >
+          <option value="">
+            Selecciona un usuario
+          </option>
+
+          {usuarios.map((usuario) => (
+            <option
+              key={usuario.id}
+              value={usuario.id}
+            >
+              {usuario.nombre}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <br />
+
+      {/* PRECIO */}
       <div>
         <label>Precio:</label>
         <br />
+
         <input
           type="number"
+          min="0"
           value={precio}
           onChange={(e) => setPrecio(e.target.value)}
           required
@@ -118,7 +209,9 @@ export default function FormularioProducto({
       <br />
 
       <button type="submit">
-        {productoEditar ? 'Guardar cambios' : 'Agregar producto'}
+        {productoEditar
+          ? 'Guardar cambios'
+          : 'Agregar producto'}
       </button>
 
       {productoEditar && (
